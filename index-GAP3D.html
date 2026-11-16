@@ -3823,30 +3823,49 @@ function linkUrlOf(e) {
 
 function renderQuickLinks() {
   const sec = allSections.find(s => s.slug === LINKS_SECTION_SLUG);
-  const items = (sec ? allEntries.filter(e => e.section_id === sec.id && brandOk(e) && linkUrlOf(e)) : [])
-    .map(e => ({ title: e.title, url: linkUrlOf(e) }));
+  // 沒填網址的卡片平常不顯示，編輯模式才看得到（才有辦法補網址或刪掉）
+  const items = (sec ? allEntries.filter(e => e.section_id === sec.id && brandOk(e)) : [])
+    .map(e => ({ id: e.id, title: e.title, url: linkUrlOf(e) }));
   // 路徑總表裡的網址列（例：MC Link、布料資訊）也一起放這裡
   ptLinkRows().forEach(r => {
     const url = r.shared || r[currentBrand];
-    if (url && ptIsLink(url) && !items.some(i => i.url === url)) items.push({ title: r.type, url });
+    if (url && ptIsLink(url) && !items.some(i => i.url === url)) items.push({ pt: r.type, title: r.type, url });
   });
-  if (!items.length) return '';
+  const visible = items.some(i => i.url);
   return `
-    <div class="hub-sec">
+    <div class="hub-sec ${visible ? '' : 'em-only'}">
       <div class="hub-sec-title">🔗 常用連結 <small>點選開新分頁</small></div>
+      <div class="em-bar em-only">
+        <span class="em-bar-label">✏️ 編輯「常用連結」</span>
+        <button type="button" class="em-btn primary" onclick="linkNew()">＋ 新增連結</button>
+        <span style="font-size:12.5px;color:var(--text-muted)">每張連結右邊有 ✏️ 修改、🗑 刪除。標題填名稱、內容貼上網址。</span>
+      </div>
       <div class="link-grid">
-        ${items.map(({ title, url }) => {
-          let host = url;
+        ${items.map(({ id, pt, title, url }) => {
+          let host = url || '⚠️ 還沒填網址';
           try { const u = new URL(url); host = u.host.replace(/^www\./, '') + (u.pathname.length > 1 ? u.pathname.replace(/\/$/, '') : ''); } catch (_) {}
           const ini = String(title || '?').trim().charAt(0).toUpperCase();
-          return `<a class="link-card" href="${escAttr(url)}" target="_blank" rel="noopener" title="${escAttr(url)}">
+          const acts = pt
+            ? `<button type="button" title="這個連結來自路徑總表，點這裡去改" data-pt="${escAttr(pt)}" onclick="ptGoEdit(this.dataset.pt)">✏️</button>`
+            : `<button type="button" title="修改名稱或網址" onclick="openEditEntry('${id}')">✏️</button>
+               <button type="button" class="em-del" title="刪除" onclick="emDeleteEntry('${id}')">🗑</button>`;
+          return `<a class="link-card ${url ? '' : 'em-only'}" ${url ? `href="${escAttr(url)}" target="_blank" rel="noopener"` : ''} title="${escAttr(url)}">
             <span class="link-ico">${escHtml(ini)}</span>
             <span class="link-body"><span class="link-title" style="display:block">${escHtml(title)}</span><span class="link-host" style="display:block">${escHtml(host)}</span></span>
-            <span class="link-arrow">↗</span>
+            <span class="link-arrow em-hide">↗</span>
+            <span class="em-actions em-only" onclick="event.preventDefault();event.stopPropagation()">${acts}</span>
           </a>`;
         }).join('')}
       </div>
     </div>`;
+}
+// 新增連結：用標準卡片表單，分類自動選到「常用連結」
+async function linkNew() {
+  const sec = await ensureHiddenSection(LINKS_SECTION_SLUG, '常用連結', 993);
+  if (!sec) return;
+  openNewEntry(sec.id);
+  document.getElementById('modalTitle').textContent = '新增連結';
+  showToast('標題填名稱、內容貼上網址（https://…）');
 }
 
 let expandedAcCardId = null;
@@ -5191,14 +5210,23 @@ function confirmDeleteEntry() {
   const e = allEntries.find(x=>String(x.id)===String(emEditingId));
   openConfirm({
     title: '確定要刪除這張卡片？',
-    body: `「${e?.title||''}」刪除後無法復原。`,
+    body: `「${e?.title||''}」刪除後 10 秒內可以按「復原」救回來。`,
     onConfirm: deleteEntry,
   });
 }
 async function deleteEntry() {
+  const gone = allEntries.find(x => String(x.id) === String(emEditingId));
   const { error } = await sb.from('entries').delete().eq('id', emEditingId);
-  if (error) { showToast('刪除失敗','error'); }
-  else { showToast('已刪除','success'); closeModal(); await loadData(); emAfterChange(); }
+  if (error) { showToast('刪除失敗','error'); return; }
+  closeModal(); await loadData(); emAfterChange();
+  // 刪錯了可以按「復原」把整張卡片（含圖片、路徑、品牌、Stage）加回來
+  showEditedToast(`已刪除「${gone?.title || ''}」`, gone && (async () => {
+    const { id, ...row } = gone;
+    const { error: e2 } = await sb.from('entries').insert(row);
+    if (e2) { alert('復原失敗：' + e2.message); return; }
+    await loadData(); emAfterChange();
+    showEditedToast('已復原');
+  }));
 }
 
 function esc(str) {
@@ -5882,7 +5910,7 @@ function emDeleteEntry(id) {
   emEditingId = e.id;
   openConfirm({
     title: '確定要刪除這張卡片？',
-    body: `「${e.title || ''}」刪除後無法復原。`,
+    body: `「${e.title || ''}」刪除後 10 秒內可以按「復原」救回來。`,
     onConfirm: deleteEntry,
   });
 }
