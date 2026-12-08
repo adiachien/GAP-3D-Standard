@@ -1577,7 +1577,7 @@ function renderCard(e) {
         ${label ? `<span style="font-size:13px;color:var(--text-dim);white-space:nowrap;min-width:80px;flex-shrink:0">${escHtml(label)}</span>` : ''}
         ${ref && !value ? ptRefNote(ref) : isUrl
           ? `<span style="font-size:12px;color:var(--text-dim);word-break:break-all;font-family:'DM Mono',monospace">${escHtml(value)}</span>`
-          : `<button class="copy-value" data-path="${escHtml(value)}" title="點選複製" style="font-size:12px;color:#1d4ed8;font-family:'DM Mono',monospace;word-break:break-all;flex:1">📋 ${escHtml(value)}</button>`
+          : `<button class="copy-value" data-path="${escAttr(value)}" title="點選複製" style="font-size:12px;color:#1d4ed8;font-family:'DM Mono',monospace;word-break:break-all;flex:1">📋 ${escHtml(value)}</button>`
         }
         ${ptRefTag(ref)}
         <button onclick="openPathEdit('${e.id}',${idx})" class="em-only" title="編輯路徑／連結"
@@ -1608,17 +1608,17 @@ function renderCard(e) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">
           <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:14px">
             <div style="font-size:15px;font-weight:600;color:#166534;margin-bottom:8px">${fmtMarks(escHtml(leftTitle))}</div>
-            <button class="copy-value" data-path="${escHtml(stripMarks(leftBody))}" title="點選複製" style="display:block;width:100%">
+            <button class="copy-value" data-path="${escAttr(stripMarks(leftBody))}" title="點選複製" style="display:block;width:100%">
               <pre style="font-family:inherit;font-size:14px;color:var(--text);line-height:1.7;white-space:pre-wrap;margin:0">${fmtMarks(escHtml(leftBody))}</pre>
               <div style="margin-top:8px;font-size:11px;color:#166534;opacity:0.7">📋 點選複製</div>
             </button>
           </div>
           <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:14px">
             <div style="font-size:15px;font-weight:600;color:#92400e;margin-bottom:8px">${fmtMarks(escHtml(rightTitle))}</div>
-            <button class="copy-value" data-path="${escHtml(stripMarks(rightBody))}" title="點選複製" style="display:block;width:100%">
+            <div style="display:block;width:100%">
               <pre style="font-family:inherit;font-size:14px;color:var(--text);line-height:1.7;white-space:pre-wrap;margin:0">${fmtMarks(escHtml(rightBody))}</pre>
-              <div style="margin-top:8px;font-size:11px;color:#92400e;opacity:0.7">📋 點選複製</div>
-            </button>
+              <div style="margin-top:8px;font-size:11px;color:#92400e;opacity:0.7">👀 僅供對照</div>
+            </div>
           </div>
         </div>
         ${renderCardImages(e)}
@@ -2768,7 +2768,7 @@ function toggleSidebar(force) {
 function ptValueHtml(v) {
   if (ptIsEmpty(v)) return '<span class="pt-dash">—</span>';
   if (ptIsLink(v)) return `<a href="${escHtml(v)}" target="_blank" rel="noopener" class="pt-cell">🔗 ${escHtml(v)}</a>`;
-  return `<button class="pt-cbtn copy-value" data-path="${escHtml(v)}" title="點一下複製：${escHtml(v)}">${ptPathHtml(v)}</button>`;
+  return `<button class="pt-cbtn copy-value" data-path="${escAttr(v)}" title="點一下複製：${escHtml(v)}">${ptPathHtml(v)}</button>`;
 }
 let __ptRows = [];
 let __ptFilter = '';
@@ -2817,7 +2817,7 @@ function ptBrandListHtml() {
   if (!shown.length && !missing.length) return `<div class="pt-none">找不到符合「${escHtml(__ptFilter)}」的路徑</div>`;
   const items = shown.map(({ r, v }) => {
     const cross = r.shared ? '' : ptCrossBrand(v, currentBrand);
-    return `<button class="pt-item copy-value" data-path="${escHtml(v)}" title="點一下複製：${escHtml(v)}">
+    return `<button class="pt-item copy-value" data-path="${escAttr(v)}" title="點一下複製：${escHtml(v)}">
       <span class="pt-item-type">${escHtml(r.type)}</span>
       ${ptPathHtml(v)}
       <span class="pt-item-act">
@@ -3127,7 +3127,7 @@ function avLegacyPathsHtml(e) {
         ${label ? `<span style="font-size:13px;color:var(--text-dim);white-space:nowrap;min-width:80px;flex-shrink:0">${escHtml(label)}</span>` : ''}
         ${isUrl
           ? `<a href="${escHtml(value)}" target="_blank" style="font-size:12px;color:#1d4ed8;word-break:break-all">🔗 ${escHtml(value)}</a>`
-          : `<button class="path-block copy-value" data-path="${escHtml(value)}" title="點選複製" style="flex:1;margin:0">📋 ${escHtml(value)}</button>`}
+          : `<button class="path-block copy-value" data-path="${escAttr(value)}" title="點選複製" style="flex:1;margin:0">📋 ${escHtml(value)}</button>`}
       </div>`;
   }).join('');
 }
@@ -3139,11 +3139,11 @@ function avViewHtml(groups) {
     return `
       <div class="av-group">
         <div class="av-group-name">${escHtml(g.name || '')}</div>
-        ${g.path ? `<button class="path-block copy-value av-path" data-path="${escHtml(g.path)}" title="點選複製人台路徑">📋 ${escHtml(g.path)}</button>` : ''}
+        ${g.path ? `<button class="path-block copy-value av-path" data-path="${escAttr(g.path)}" title="點選複製人台路徑">📋 ${escHtml(g.path)}</button>` : ''}
         ${rows.length ? `
           <div class="av-sizes">
             ${rows.map(r => `
-              <button class="copy-value av-size ${r.base ? 'av-base' : ''}" data-path="${escHtml(r.code || r.size || '')}" title="點選複製人台代號">
+              <button class="copy-value av-size ${r.base ? 'av-base' : ''}" data-path="${escAttr(r.code || r.size || '')}" title="點選複製人台代號">
                 <span class="av-size-label">${escHtml(r.size || '')}${r.base ? '<span class="av-base-tag">基碼</span>' : ''}</span>
                 <span class="av-size-code ${r.code ? '' : 'av-empty'}">${r.code ? '📋 ' + escHtml(r.code) : '－'}</span>
               </button>`).join('')}
@@ -3476,7 +3476,7 @@ function renderAthSampleScheduleBanner() {
         </div>
         <div>
           <div style="font-size:13px;font-weight:700;color:var(--text-dim);margin-bottom:2px">3. 內文</div>
-          <button class="copy-value" data-path="${escHtml(mailBody)}" title="點選複製" style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;width:100%">
+          <button class="copy-value" data-path="${escAttr(mailBody)}" title="點選複製" style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;width:100%">
             <span style="flex-shrink:0;color:#dc2626;font-size:13px">📋</span>
             <div style="font-size:15px;color:var(--text);flex:1;min-width:220px">${escHtml(mailBody)}</div>
           </button>
@@ -3540,7 +3540,7 @@ function selectStageTab(pageKey, stageKey) {
                 ${label ? `<span style="font-size:14px;color:var(--text-dim);white-space:nowrap;min-width:80px">${escHtml(label)}</span>` : ''}
                 ${ref && !value ? ptRefNote(ref) : isUrl
                   ? `<span style="font-size:13px;color:var(--text-dim)">${escHtml(value)}</span>`
-                  : `<button class="path-block copy-value" data-path="${escHtml(value)}" title="點選複製" style="margin:0;flex:1">📋 ${escHtml(value)}</button>`
+                  : `<button class="path-block copy-value" data-path="${escAttr(value)}" title="點選複製" style="margin:0;flex:1">📋 ${escHtml(value)}</button>`
                 }
                 ${ptRefTag(ref)}
                 <button onclick="event.stopPropagation();openPathEdit('${e.id}',${idx})" class="em-only" title="編輯路徑／連結" style="flex-shrink:0;margin-left:auto;background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px">✏️</button>
@@ -3730,7 +3730,7 @@ function renderColorPlacementContent() {
     </ul>
     <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:6px;letter-spacing:0.06em">AI 拍照腳本路徑</div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;padding:8px 12px">
-      <button class="copy-value" data-path="${escHtml(cfg.scriptPath)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:12px;color:#1d4ed8;word-break:break-all;flex:1">📋 ${escHtml(cfg.scriptPath)}</button>
+      <button class="copy-value" data-path="${escAttr(cfg.scriptPath)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:12px;color:#1d4ed8;word-break:break-all;flex:1">📋 ${escHtml(cfg.scriptPath)}</button>
     </div>
     <div style="font-size:13px;font-weight:600;color:var(--text-dim);margin-bottom:8px;letter-spacing:0.06em">拍照角度</div>
     <table style="border-collapse:collapse;font-size:14px;width:100%">
@@ -4105,6 +4105,10 @@ function resetChecklist(id) {
 function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+// 屬性值用（data-path 等）：多轉義雙引號，避免英吋符號 " 把屬性截斷
+function escAttr(str) {
+  return escHtml(str).replace(/"/g,'&quot;');
+}
 
 // ── 帳號密碼 ──────────────────────────────────
 const ACCOUNTS_PW = '5j/vul42j/xj4';
@@ -4159,13 +4163,13 @@ async function showAccountsContent() {
         ${a.username ? `
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:12px;color:var(--text-dim);width:48px;flex-shrink:0">帳號</span>
-            <button class="copy-value" data-path="${escHtml(a.username)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text);flex:1">📋 ${escHtml(a.username)}</button>
+            <button class="copy-value" data-path="${escAttr(a.username)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text);flex:1">📋 ${escHtml(a.username)}</button>
           </div>
         ` : ''}
         ${a.password ? `
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:12px;color:var(--text-dim);width:48px;flex-shrink:0">密碼</span>
-            <button class="copy-value" data-path="${escHtml(a.password)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text);flex:1;letter-spacing:0.08em">📋 ${escHtml(a.password)}</button>
+            <button class="copy-value" data-path="${escAttr(a.password)}" title="點選複製" style="font-family:'DM Mono',monospace;font-size:13px;color:var(--text);flex:1;letter-spacing:0.08em">📋 ${escHtml(a.password)}</button>
           </div>
         ` : ''}
         ${a.note ? `<div style="font-size:13px;color:var(--text-dim);margin-top:4px">${escHtml(a.note)}</div>` : ''}
